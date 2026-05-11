@@ -1,0 +1,32 @@
+{
+  "name": "nxbusgps",
+  "version": "1.0.0",
+  "description": "NXBusGPS 公交GPS报站模拟器 - 支持用户注册登录",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/16358790/114514.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/16358790/114514/issues"
+  },
+  "homepage": "https://github.com/16358790/114514#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^8.0.7",
+    "svg-captcha": "^1.4.0"
+  }
+}

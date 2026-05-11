@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - NXBusGPS</title>
+    <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --bg: #0a0a0a;
+    --card-bg: #111;
+    --card-bg-light: #1a1a1a;
+    --accent: #ff6600;
+    --accent-hover: #ff8833;
+    --accent-dark: #cc5500;
+    --success: #2ea84c;
+    --danger: #dc3545;
+    --text: #eee;
+    --text-muted: #888;
+    --border: #333;
+}
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 40px 32px;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.logo {
+    text-align: center;
+    margin-bottom: 32px;
+}
+.logo-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+.logo h1 {
+    font-size: 24px;
+    color: var(--accent);
+    margin-bottom: 4px;
+}
+.logo p {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.form-group {
+    margin-bottom: 20px;
+}
+.form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+.form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--card-bg-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.form-group input:focus {
+    border-color: var(--accent);
+}
+.form-group input::placeholder {
+    color: #555;
+}
+.btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+.btn-primary {
+    background: var(--accent);
+    color: #fff;
+    width: 100%;
+}
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+.btn-primary:disabled {
+    background: #555;
+    cursor: not-allowed;
+}
+.error-msg {
+    color: var(--danger);
+    font-size: 12px;
+    margin-bottom: 12px;
+    min-height: 16px;
+    text-align: center;
+}
+.links {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.links a {
+    color: var(--accent);
+    text-decoration: none;
+}
+.links a:hover {
+    text-decoration: underline;
+}
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 20px 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+.divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+.divider::before { margin-right: 12px; }
+.divider::after { margin-left: 12px; }
+.remember-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+.remember-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.remember-row label input[type="checkbox"] {
+    accent-color: var(--accent);
+}
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="logo">
+        <div class="logo-icon">🚌</div>
+        <h1>NXBusGPS</h1>
+        <p>公交GPS报站模拟器 - 用户登录</p>
+    </div>
+    <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+            <label>QQ邮箱</label>
+            <input type="email" id="email" placeholder="请输入QQ邮箱" required>
+        </div>
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="password" placeholder="请输入密码" required>
+        </div>
+        <div id="errorMsg" class="error-msg"></div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">登 录</button>
+    </form>
+    <div class="divider">或</div>
+    <div class="links">
+        还没有账号？<a href="register.html">立即注册</a>
+        &nbsp;|&nbsp;
+        <a href="index.html">返回首页</a>
+    </div>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const errorMsg = document.getElementById('errorMsg');
+
+    if (!email || !password) {
+        errorMsg.textContent = '请填写完整信息';
+        return;
+    }
+
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '登录中...';
+
+    try {
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            if (data.user.role === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'index.html';
+            }
+        } else {
+            errorMsg.textContent = data.error;
+            submitBtn.disabled = false;
+            submitBtn.textContent = '登 录';
+        }
+    } catch (err) {
+        errorMsg.textContent = '网络错误，请重试';
+        submitBtn.disabled = false;
+        submitBtn.textContent = '登 录';
+    }
+});
+</script>
+</body>
+</html>

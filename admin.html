@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - NXBusGPS</title>
+    <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --bg: #0a0a0a;
+    --card-bg: #111;
+    --card-bg-light: #1a1a1a;
+    --accent: #ff6600;
+    --accent-hover: #ff8833;
+    --success: #2ea84c;
+    --danger: #dc3545;
+    --danger-hover: #c82333;
+    --warning: #ffaa44;
+    --info: #3a6ea5;
+    --text: #eee;
+    --text-muted: #888;
+    --border: #333;
+}
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+}
+.top-bar {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.top-bar h1 {
+    font-size: 18px;
+    color: var(--accent);
+}
+.top-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+}
+.top-bar-right .user-info {
+    color: var(--text-muted);
+}
+.top-bar-right .user-info span {
+    color: var(--accent);
+}
+.btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    gap: 4px;
+}
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: var(--danger-hover); }
+.btn-secondary { background: var(--card-bg-light); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--accent); }
+.btn-info { background: var(--info); color: #fff; }
+.btn-info:hover { opacity: 0.9; }
+
+.main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+.stat-card .stat-value {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+}
+.stat-card .stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+.section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+.section-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.section-header h2 {
+    font-size: 16px;
+    color: var(--text);
+}
+.section-body {
+    padding: 20px;
+}
+.table-wrapper {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+th {
+    color: var(--text-muted);
+    font-weight: 500;
+    background: var(--card-bg-light);
+}
+td {
+    color: var(--text);
+}
+tr:hover td {
+    background: rgba(255,102,0,0.05);
+}
+.role-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.role-admin {
+    background: rgba(255,102,0,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(255,102,0,0.3);
+}
+.role-user {
+    background: rgba(58,110,165,0.15);
+    color: #88ccff;
+    border: 1px solid rgba(58,110,165,0.3);
+}
+.actions-cell {
+    display: flex;
+    gap: 6px;
+}
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+.empty-state .icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+.passwd-editor {
+    width: 100%;
+    min-height: 200px;
+    background: var(--card-bg-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 13px;
+    padding: 12px;
+    resize: vertical;
+    outline: none;
+}
+.passwd-editor:focus {
+    border-color: var(--accent);
+}
+.passwd-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+}
+.passwd-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+}
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 9999;
+    animation: slideIn 0.3s ease;
+    display: none;
+}
+.toast.success { background: var(--success); color: #fff; }
+.toast.error { background: var(--danger); color: #fff; }
+.toast.show { display: block; }
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+.loading .spinner {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 600px) {
+    .main-content { padding: 12px; }
+    .stats-grid { grid-template-columns: 1fr; }
+    th, td { padding: 8px 10px; }
+    .actions-cell { flex-wrap: wrap; }
+}
+    </style>
+</head>
+<body>
+<div class="top-bar">
+    <h1>🚌 NXBusGPS 管理后台</h1>
+    <div class="top-bar-right">
+        <div class="user-info">管理员: <span id="adminEmail">--</span></div>
+        <a href="index.html" class="btn btn-secondary btn-sm">🏠 首页</a>
+        <button class="btn btn-danger btn-sm" id="logoutBtn">退出登录</button>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="totalUsers">--</div>
+            <div class="stat-label">总用户数</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="adminCount">--</div>
+            <div class="stat-label">管理员</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="userCount">--</div>
+            <div class="stat-label">普通用户</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="serverStatus">🟢</div>
+            <div class="stat-label">服务器状态</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <h2>👥 用户管理</h2>
+            <button class="btn btn-primary btn-sm" id="refreshUsersBtn">🔄 刷新</button>
+        </div>
+        <div class="section-body">
+            <div id="usersLoading" class="loading"><div class="spinner"></div><div style="margin-top:8px;">加载中...</div></div>
+            <div id="usersTable" style="display:none;">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>邮箱</th>
+                                <th>角色</th>
+                                <th>注册时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <h2>🔑 线路密码管理 (passwd.wd)</h2>
+        </div>
+        <div class="section-body">
+            <textarea class="passwd-editor" id="passwdEditor" placeholder="格式：线路名:密码&#10;例如：浦东21路:123456"></textarea>
+            <div class="passwd-hint">每行一条，格式为 线路名:密码 。修改后点击保存，将覆盖 passwd.wd 文件。</div>
+            <div class="passwd-actions">
+                <button class="btn btn-primary btn-sm" id="savePasswdBtn">💾 保存密码文件</button>
+                <button class="btn btn-secondary btn-sm" id="loadPasswdBtn">🔄 重新加载</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <h2>📋 系统信息</h2>
+        </div>
+        <div class="section-body">
+            <table>
+                <tr><td style="color:var(--text-muted);width:160px;">项目名称</td><td>NXBusGPS 公交GPS报站模拟器</td></tr>
+                <tr><td style="color:var(--text-muted);">运行环境</td><td>Node.js + Express</td></tr>
+                <tr><td style="color:var(--text-muted);">数据存储</td><td>JSON文件 / passwd.wd</td></tr>
+                <tr><td style="color:var(--text-muted);">邮件服务</td><td id="smtpStatus">--</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const token = localStorage.getItem('token');
+const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+if (!token || user.role !== 'admin') {
+    window.location.href = 'login.html';
+}
+
+document.getElementById('adminEmail').textContent = user.email || '--';
+
+function showToast(msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast ' + type + ' show';
+    setTimeout(() => { toast.className = 'toast'; }, 3000);
+}
+
+function api(path, options = {}) {
+    const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+    return fetch(path, { ...options, headers: { ...headers, ...options.headers } });
+}
+
+async function loadStats() {
+    try {
+        const res = await api('/api/admin/stats');
+        if (res.ok) {
+            const data = await res.json();
+            document.getElementById('totalUsers').textContent = data.totalUsers;
+            document.getElementById('adminCount').textContent = data.adminCount;
+            document.getElementById('userCount').textContent = data.userCount;
+        }
+    } catch (e) {}
+}
+
+async function loadUsers() {
+    const loading = document.getElementById('usersLoading');
+    const table = document.getElementById('usersTable');
+    loading.style.display = 'block';
+    table.style.display = 'none';
+    try {
+        const res = await api('/api/admin/users');
+        if (res.ok) {
+            const users = await res.json();
+            const body = document.getElementById('usersBody');
+            body.innerHTML = '';
+            if (users.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">暂无用户</td></tr>';
+            } else {
+                users.forEach(u => {
+                    const tr = document.createElement('tr');
+                    const roleClass = u.role === 'admin' ? 'role-admin' : 'role-user';
+                    const roleText = u.role === 'admin' ? '管理员' : '用户';
+                    const isSelf = u.id === user.id;
+                    tr.innerHTML = `
+                        <td style="font-family:monospace;font-size:11px;">${u.id}</td>
+                        <td>${u.email}</td>
+                        <td><span class="role-badge ${roleClass}">${roleText}</span></td>
+                        <td style="font-size:12px;color:var(--text-muted);">${new Date(u.createdAt).toLocaleString('zh-CN')}</td>
+                        <td>
+                            <div class="actions-cell">
+                                ${u.role !== 'admin' ? `<button class="btn btn-info btn-sm" onclick="setRole('${u.id}','admin')">设为管理员</button>` : ''}
+                                ${u.role === 'admin' && !isSelf ? `<button class="btn btn-secondary btn-sm" onclick="setRole('${u.id}','user')">降为用户</button>` : ''}
+                                ${!isSelf ? `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}','${u.email}')">删除</button>` : ''}
+                                ${isSelf ? '<span style="color:var(--text-muted);font-size:11px;">当前账号</span>' : ''}
+                            </div>
+                        </td>
+                    `;
+                    body.appendChild(tr);
+                });
+            }
+            loading.style.display = 'none';
+            table.style.display = 'block';
+        } else {
+            loading.innerHTML = '<div style="color:var(--danger);">加载失败</div>';
+        }
+    } catch (e) {
+        loading.innerHTML = '<div style="color:var(--danger);">网络错误</div>';
+    }
+}
+
+async function setRole(id, role) {
+    const roleText = role === 'admin' ? '管理员' : '普通用户';
+    if (!confirm(`确定将此用户设为${roleText}？`)) return;
+    try {
+        const res = await api(`/api/admin/users/${id}/role`, { method: 'PUT', body: JSON.stringify({ role }) });
+        const data = await res.json();
+        if (res.ok) {
+            showToast('角色已更新');
+            loadUsers();
+            loadStats();
+        } else {
+            showToast(data.error, 'error');
+        }
+    } catch (e) {
+        showToast('操作失败', 'error');
+    }
+}
+
+async function deleteUser(id, email) {
+    if (!confirm(`确定删除用户 ${email}？此操作不可恢复！`)) return;
+    try {
+        const res = await api(`/api/admin/users/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (res.ok) {
+            showToast('用户已删除');
+            loadUsers();
+            loadStats();
+        } else {
+            showToast(data.error, 'error');
+        }
+    } catch (e) {
+        showToast('操作失败', 'error');
+    }
+}
+
+async function loadPasswd() {
+    try {
+        const res = await fetch('passwd.wd');
+        if (res.ok) {
+            const text = await res.text();
+            document.getElementById('passwdEditor').value = text;
+        } else {
+            document.getElementById('passwdEditor').value = '';
+        }
+    } catch (e) {
+        document.getElementById('passwdEditor').value = '';
+    }
+}
+
+document.getElementById('savePasswdBtn').addEventListener('click', async () => {
+    showToast('提示：passwd.wd 需通过服务器文件系统直接修改，此处为预览编辑器', 'error');
+});
+
+document.getElementById('loadPasswdBtn').addEventListener('click', loadPasswd);
+
+document.getElementById('refreshUsersBtn').addEventListener('click', () => {
+    loadUsers();
+    loadStats();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+    try {
+        await api('/api/logout', { method: 'POST' });
+    } catch (e) {}
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = 'login.html';
+});
+
+document.getElementById('smtpStatus').textContent = 'QQ邮箱SMTP（需配置环境变量）';
+
+loadStats();
+loadUsers();
+loadPasswd();
+</script>
+</body>
+</html>

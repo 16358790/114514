@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册 - NXBusGPS</title>
+    <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --bg: #0a0a0a;
+    --card-bg: #111;
+    --card-bg-light: #1a1a1a;
+    --accent: #ff6600;
+    --accent-hover: #ff8833;
+    --accent-dark: #cc5500;
+    --success: #2ea84c;
+    --danger: #dc3545;
+    --text: #eee;
+    --text-muted: #888;
+    --border: #333;
+}
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+.register-container {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 40px 32px;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.logo {
+    text-align: center;
+    margin-bottom: 32px;
+}
+.logo h1 {
+    font-size: 24px;
+    color: var(--accent);
+    margin-bottom: 4px;
+}
+.logo p {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.form-group {
+    margin-bottom: 20px;
+}
+.form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+.form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--card-bg-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.form-group input:focus {
+    border-color: var(--accent);
+}
+.form-group input::placeholder {
+    color: #555;
+}
+.captcha-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.captcha-row input {
+    flex: 1;
+}
+.captcha-img {
+    height: 40px;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+}
+.captcha-img:hover {
+    opacity: 0.8;
+}
+.code-row {
+    display: flex;
+    gap: 10px;
+}
+.code-row input {
+    flex: 1;
+}
+.btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+.btn-primary {
+    background: var(--accent);
+    color: #fff;
+    width: 100%;
+}
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+.btn-primary:disabled {
+    background: #555;
+    cursor: not-allowed;
+}
+.btn-code {
+    background: var(--card-bg-light);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    white-space: nowrap;
+    min-width: 120px;
+}
+.btn-code:hover {
+    background: rgba(255,102,0,0.1);
+}
+.btn-code:disabled {
+    border-color: #555;
+    color: #555;
+    cursor: not-allowed;
+}
+.error-msg {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 4px;
+    min-height: 16px;
+}
+.success-msg {
+    color: var(--success);
+    font-size: 12px;
+    margin-top: 4px;
+    min-height: 16px;
+}
+.links {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.links a {
+    color: var(--accent);
+    text-decoration: none;
+}
+.links a:hover {
+    text-decoration: underline;
+}
+.qq-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+    </style>
+</head>
+<body>
+<div class="register-container">
+    <div class="logo">
+        <h1>🚌 NXBusGPS</h1>
+        <p>公交GPS报站模拟器 - 用户注册</p>
+    </div>
+    <form id="registerForm" autocomplete="off">
+        <div class="form-group">
+            <label>QQ邮箱</label>
+            <input type="email" id="email" placeholder="请输入QQ邮箱（如：123456@qq.com）" required>
+            <div class="qq-hint">仅支持QQ邮箱注册</div>
+        </div>
+        <div class="form-group">
+            <label>人机验证</label>
+            <div class="captcha-row">
+                <input type="text" id="captchaInput" placeholder="请输入验证码" required>
+                <img class="captcha-img" id="captchaImg" title="点击刷新" alt="验证码">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>邮箱验证码</label>
+            <div class="code-row">
+                <input type="text" id="emailCode" placeholder="6位验证码" maxlength="6" required>
+                <button type="button" class="btn btn-code" id="sendCodeBtn">获取验证码</button>
+            </div>
+            <div id="codeMsg" class="success-msg"></div>
+        </div>
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="password" placeholder="请设置密码（至少6位）" required>
+        </div>
+        <div class="form-group">
+            <label>确认密码</label>
+            <input type="password" id="confirmPassword" placeholder="请再次输入密码" required>
+        </div>
+        <div id="errorMsg" class="error-msg"></div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">注 册</button>
+    </form>
+    <div class="links">
+        已有账号？<a href="login.html">立即登录</a>
+        &nbsp;|&nbsp;
+        <a href="index.html">返回首页</a>
+    </div>
+</div>
+
+<script>
+let currentCaptchaId = '';
+
+function loadCaptcha() {
+    fetch('/api/captcha')
+        .then(res => {
+            currentCaptchaId = res.headers.get('X-Captcha-Id');
+            return res.text();
+        })
+        .then(svg => {
+            document.getElementById('captchaImg').src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+        });
+}
+loadCaptcha();
+document.getElementById('captchaImg').addEventListener('click', loadCaptcha);
+
+let countdown = 0;
+const sendCodeBtn = document.getElementById('sendCodeBtn');
+sendCodeBtn.addEventListener('click', async () => {
+    const email = document.getElementById('email').value.trim();
+    const captchaCode = document.getElementById('captchaInput').value.trim();
+    if (!email) { document.getElementById('errorMsg').textContent = '请输入QQ邮箱'; return; }
+    if (!email.endsWith('@qq.com')) { document.getElementById('errorMsg').textContent = '仅支持QQ邮箱'; return; }
+    if (!captchaCode) { document.getElementById('errorMsg').textContent = '请先完成人机验证'; return; }
+    if (countdown > 0) return;
+
+    sendCodeBtn.disabled = true;
+    try {
+        const res = await fetch('/api/send-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, captchaId: currentCaptchaId, captchaCode })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            document.getElementById('codeMsg').textContent = data.message;
+            document.getElementById('errorMsg').textContent = '';
+            countdown = 60;
+            const timer = setInterval(() => {
+                countdown--;
+                sendCodeBtn.textContent = countdown > 0 ? `${countdown}s` : '获取验证码';
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    sendCodeBtn.disabled = false;
+                    loadCaptcha();
+                }
+            }, 1000);
+        } else {
+            document.getElementById('errorMsg').textContent = data.error;
+            document.getElementById('codeMsg').textContent = '';
+            sendCodeBtn.disabled = false;
+            loadCaptcha();
+        }
+    } catch (e) {
+        document.getElementById('errorMsg').textContent = '网络错误，请重试';
+        sendCodeBtn.disabled = false;
+    }
+});
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const code = document.getElementById('emailCode').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const errorMsg = document.getElementById('errorMsg');
+
+    if (!email.endsWith('@qq.com')) { errorMsg.textContent = '仅支持QQ邮箱注册'; return; }
+    if (password.length < 6) { errorMsg.textContent = '密码至少6位'; return; }
+    if (password !== confirmPassword) { errorMsg.textContent = '两次密码不一致'; return; }
+
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '注册中...';
+
+    try {
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, code })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            window.location.href = 'index.html';
+        } else {
+            errorMsg.textContent = data.error;
+            submitBtn.disabled = false;
+            submitBtn.textContent = '注 册';
+        }
+    } catch (e) {
+        errorMsg.textContent = '网络错误，请重试';
+        submitBtn.disabled = false;
+        submitBtn.textContent = '注 册';
+    }
+});
+</script>
+</body>
+</html>
